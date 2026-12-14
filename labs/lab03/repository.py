@@ -145,7 +145,6 @@ def list_records(
     limit: int = 20,
     offset: int = 0,
 ) -> list[dict]:
-    """Отримати записи з фільтрами та поділом на сторінки."""
     conditions: list[str] = []
     params: list[Any] = []
     if category_id is not None:
@@ -173,7 +172,6 @@ def list_records(
 
 
 def replace_record(record_id: int, data: dict[str, Any]) -> dict:
-    """Повністю замінити змінювані поля запису."""
     with closing(_connect()) as connection:
         try:
             with connection:
@@ -206,7 +204,6 @@ def delete_record(record_id: int) -> None:
 
 
 def create_records_bulk(items: list[dict[str, Any]]) -> list[dict]:
-    """Створити пакет записів в одній транзакції (все або нічого)."""
     with closing(_connect()) as connection:
         try:
             with connection:

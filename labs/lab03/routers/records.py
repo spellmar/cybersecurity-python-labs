@@ -12,7 +12,6 @@ from labs.lab03.schemas import (
 )
 
 router = APIRouter(prefix="/records", tags=["records"])
-
 RecordId = Annotated[int, Path(gt=0, description="Ідентифікатор запису")]
 NOT_FOUND = {404: {"description": "Запис або категорію не знайдено"}}
 CONFLICT = {409: {"description": "Дублікат code"}}
@@ -38,7 +37,6 @@ def list_records(
     limit: Annotated[int, Query(ge=1, le=100, description="Максимум записів")] = 20,
     offset: Annotated[int, Query(ge=0, description="Скільки пропустити")] = 0,
 ) -> list[dict]:
-    """Повернути записи за id зростаючи; фільтри поєднуються через AND."""
     return repository.list_records(
         category_id=category_id,
         status=status,
@@ -57,7 +55,6 @@ def list_records(
     responses={**NOT_FOUND, **CONFLICT},
 )
 def create_records_bulk(items: RecordBulk) -> list[dict]:
-    """Створити від 1 до 100 записів в одній транзакції (все або нічого)."""
     return repository.create_records_bulk([item.model_dump() for item in items])
 
 
@@ -69,7 +66,6 @@ def create_records_bulk(items: RecordBulk) -> list[dict]:
     responses={**NOT_FOUND, **CONFLICT},
 )
 def create_record(body: RecordCreate) -> dict:
-    """Створити один запис."""
     return repository.create_record(body.model_dump())
 
 
@@ -80,7 +76,6 @@ def create_record(body: RecordCreate) -> dict:
     responses=NOT_FOUND,
 )
 def get_record(record_id: RecordId) -> dict:
-    """Повернути запис за id."""
     return repository.get_record(record_id)
 
 
@@ -91,7 +86,6 @@ def get_record(record_id: RecordId) -> dict:
     responses={**NOT_FOUND, **CONFLICT},
 )
 def replace_record(record_id: RecordId, body: RecordReplace) -> dict:
-    """Повністю замінити всі змінювані поля запису."""
     return repository.replace_record(record_id, body.model_dump())
 
 
@@ -102,5 +96,4 @@ def replace_record(record_id: RecordId, body: RecordReplace) -> dict:
     responses=NOT_FOUND,
 )
 def delete_record(record_id: RecordId) -> None:
-    """Видалити запис за id."""
     repository.delete_record(record_id)
