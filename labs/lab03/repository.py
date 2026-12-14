@@ -42,9 +42,7 @@ def _category_exists(connection: sqlite3.Connection, category_id: int) -> bool:
 
 
 def _fetch_record(connection: sqlite3.Connection, record_id: int) -> dict | None:
-    row = connection.execute(
-        RECORD_SELECT + " WHERE r.id = ?", (record_id,)
-    ).fetchone()
+    row = connection.execute(RECORD_SELECT + " WHERE r.id = ?", (record_id,)).fetchone()
     return dict(row) if row else None
 
 
@@ -198,14 +196,13 @@ def replace_record(record_id: int, data: dict[str, Any]) -> dict:
 
 def delete_record(record_id: int) -> None:
     """Видалити запис."""
-    with closing(_connect()) as connection:
-        with connection:
-            exists = connection.execute(
-                "SELECT 1 FROM records WHERE id = ?", (record_id,)
-            ).fetchone()
-            if exists is None:
-                raise NotFoundError("Запис не знайдено")
-            connection.execute("DELETE FROM records WHERE id = ?", (record_id,))
+    with closing(_connect()) as connection, connection:
+        exists = connection.execute(
+            "SELECT 1 FROM records WHERE id = ?", (record_id,)
+        ).fetchone()
+        if exists is None:
+            raise NotFoundError("Запис не знайдено")
+        connection.execute("DELETE FROM records WHERE id = ?", (record_id,))
 
 
 def create_records_bulk(items: list[dict[str, Any]]) -> list[dict]:

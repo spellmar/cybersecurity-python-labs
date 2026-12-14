@@ -43,9 +43,7 @@ def seed_database() -> None:
         categories_count = connection.execute(
             "SELECT COUNT(*) FROM categories"
         ).fetchone()[0]
-        records_count = connection.execute(
-            "SELECT COUNT(*) FROM records"
-        ).fetchone()[0]
+        records_count = connection.execute("SELECT COUNT(*) FROM records").fetchone()[0]
         if categories_count or records_count:
             print("База вже містить дані, заповнення пропущено.")
             return
@@ -59,7 +57,13 @@ def seed_database() -> None:
                     "INSERT INTO records (code, title, category_id, value, status) "
                     "VALUES (?, ?, ?, ?, ?)",
                     [
-                        (r["code"], r["title"], r["category_id"], r["value"], r["status"])
+                        (
+                            r["code"],
+                            r["title"],
+                            r["category_id"],
+                            r["value"],
+                            r["status"],
+                        )
                         for r in data["records"]
                     ],
                 )
